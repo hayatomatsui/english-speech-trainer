@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瞬間英作文トレーナー | 経順2級スピーチ</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #faf8f3;
+  --bg-soft: #f3efe6;
+  --card: #ffffff;
+  --text: #2d3142;
+  --muted: #6b7280;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef2ff;
+  --success: #10b981;
+  --success-soft: #d1fae5;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --danger-soft: #fee2e2;
+  --border: #e5e7eb;
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -1px rgba(0,0,0,0.04);
+  --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.03);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Meiryo", "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+header h1 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 2px;
+  letter-spacing: -0.02em;
+}
+
+header .subtitle {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+  letter-spacing: 0.05em;
+}
+
+.mode-nav {
+  display: flex;
+  gap: 4px;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 5px;
+  box-shadow: var(--shadow);
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.mode-nav button {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.mode-nav button.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 2px 6px rgba(79,70,229,0.35);
+}
+
+.mode-nav button:not(.active):hover {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.progress-section {
+  margin: 16px 0 8px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.progress-info .learned-count {
+  color: var(--success);
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--success), #34d399);
+  transition: width 0.4s ease;
+}
+
+.settings-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--card);
+  padding: 6px 12px;
+  border-radius: 18px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  user-select: none;
+  transition: all 0.15s;
+}
+
+.toggle:hover {
+  border-color: var(--primary);
+}
+
+.toggle.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* Flashcard */
+.flashcard-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 1200px;
+}
+
+.flashcard {
+  width: 100%;
+  max-width: 580px;
+  height: 360px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.4, 0.0, 0.2, 1);
+  cursor: pointer;
+}
+
+.flashcard.flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #ffffff 0%, var(--primary-soft) 100%);
+  border: 2px solid var(--primary);
+}
+
+.card-emoji {
+  font-size: 3rem;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+.card-number {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.card-japanese {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.card-vocab {
+  font-size: 0.95rem;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 8px 16px;
+  border-radius: 10px;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.card-vocab.hidden { visibility: hidden; }
+
+.card-english {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 14px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.card-jp-phrase {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.card-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 18px;
+  font-weight: 500;
+}
+
+.audio-btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+  box-shadow: 0 3px 8px rgba(79,70,229,0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.audio-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(79,70,229,0.45);
+}
+
+.audio-btn:active { transform: scale(0.95); }
+
+.learned-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--success);
+  color: white;
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  width: 100%;
+  max-width: 580px;
+}
+
+.btn {
+  flex: 1;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.btn:active { transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 2px 6px rgba(79,70,229,0.3);
+}
+
+.btn-primary:hover { background: var(--primary-hover); }
+
+.btn-success {
+  background: var(--success);
+  color: white;
+  box-shadow: 0 2px 6px rgba(16,185,129,0.3);
+}
+
+.btn-warning {
+  background: var(--warning);
+  color: white;
+  box-shadow: 0 2px 6px rgba(245,158,11,0.3);
+}
+
+.btn-secondary {
+  background: var(--card);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.nav-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  width: 100%;
+  max-width: 580px;
+}
+
+.nav-controls .btn {
+  background: transparent;
+  color: var(--muted);
+  border: 1.5px solid var(--border);
+  font-size: 0.85rem;
+  padding: 9px;
+}
+
+.nav-controls .btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Quiz mode */
+.quiz-container {
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 28px 24px;
+  margin-bottom: 12px;
+}
+
+.quiz-emoji {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+.quiz-number {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.quiz-japanese {
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.quiz-vocab {
+  text-align: center;
+  color: var(--primary);
+  background: var(--primary-soft);
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0 auto 18px;
+}
+
+.quiz-vocab-wrap { text-align: center; }
+
+.quiz-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 90px;
+  transition: border-color 0.15s;
+}
+
+.quiz-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+}
+
+.quiz-input:disabled {
+  background: var(--bg-soft);
+  cursor: not-allowed;
+}
+
+.quiz-result {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.quiz-result.correct {
+  background: var(--success-soft);
+  border: 2px solid var(--success);
+  animation: celebrate 0.5s ease-out;
+}
+
+.quiz-result.incorrect {
+  background: var(--danger-soft);
+  border: 2px solid var(--danger);
+}
+
+.quiz-result h3 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+  font-weight: 800;
+}
+
+.quiz-result.correct h3 { color: var(--success); }
+.quiz-result.incorrect h3 { color: var(--danger); }
+
+.quiz-user-answer {
+  background: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.quiz-answer {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-top: 6px;
+  color: var(--text);
+}
+
+.quiz-correct-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* List mode */
+.list-container {
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.list-search {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+
+.list-search input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: white;
+}
+
+.list-search input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.list-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.list-table th, .list-table td {
+  padding: 11px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  vertical-align: top;
+}
+
+.list-table th {
+  background: var(--bg-soft);
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.list-row { transition: background 0.15s; }
+.list-row:hover { background: var(--primary-soft); cursor: pointer; }
+.list-row.learned { background: rgba(16, 185, 129, 0.06); }
+.list-row.learned:hover { background: rgba(16, 185, 129, 0.12); }
+
+.list-num {
+  width: 36px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.list-emoji {
+  font-size: 1.4rem;
+  width: 32px;
+  text-align: center;
+}
+
+.list-jp { font-weight: 600; line-height: 1.4; }
+.list-jp-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.list-vocab { color: var(--primary); font-size: 0.82rem; font-weight: 600; }
+.list-en { font-weight: 600; }
+
+.list-check {
+  text-align: center;
+  width: 30px;
+  color: var(--success);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* Completion */
+.completion {
+  text-align: center;
+  padding: 56px 24px;
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg);
+  margin-top: 20px;
+}
+
+.completion .emoji {
+  font-size: 4rem;
+  margin-bottom: 16px;
+  animation: bounce 0.8s ease-in-out infinite alternate;
+  display: inline-block;
+}
+
+.completion h2 {
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+  color: var(--success);
+  font-weight: 800;
+}
+
+.completion p {
+  color: var(--muted);
+  margin-bottom: 24px;
+  font-size: 0.95rem;
+}
+
+/* Audio settings bar */
+.audio-settings {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.audio-settings select {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 6px 28px 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--text);
+  max-width: 200px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="%236b7280" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+
+.audio-settings select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.audio-test-btn {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+  border-radius: 18px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.audio-test-btn:hover {
+  background: var(--primary);
+  color: white;
+}
+
+.audio-settings-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  width: 100%;
+  text-align: center;
+  margin-bottom: -2px;
+}
+
+/* List mode self-test */
+.list-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.list-info {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.th-hint {
+  font-size: 0.65rem;
+  color: var(--muted);
+  font-weight: 500;
+  text-transform: none;
+  margin-left: 4px;
+}
+
+.list-en-cell {
+  cursor: pointer;
+  min-width: 130px;
+}
+
+.list-placeholder {
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 10px 8px;
+  background: var(--bg-soft);
+  border-radius: 8px;
+  border: 1.5px dashed var(--border);
+  transition: all 0.15s;
+  font-weight: 600;
+}
+
+.list-en-cell:hover .list-placeholder {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.list-row.revealed .list-en-cell .list-en {
+  animation: fadeIn 0.25s ease-out;
+}
+
+.audio-btn-sm {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.audio-btn-sm:hover {
+  background: var(--primary);
+  color: white;
+  transform: scale(1.1);
+}
+
+.check-btn {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.check-btn:hover {
+  border-color: var(--success);
+  color: var(--success);
+  transform: scale(1.1);
+}
+
+.check-btn.checked {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+
+/* Animations */
+@keyframes celebrate {
+  0% { transform: scale(0.9); opacity: 0; }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-12px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in { animation: fadeIn 0.3s ease-out; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.shake {
+  animation: shake 0.4s ease-in-out;
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.15) !important;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  #app { padding: 12px; }
+  header h1 { font-size: 1.2rem; }
+  .flashcard { height: 340px; }
+  .card-japanese { font-size: 1.25rem; }
+  .card-english { font-size: 1.35rem; }
+  .card-emoji { font-size: 2.5rem; }
+  .quiz-japanese { font-size: 1.2rem; }
+  .list-table th, .list-table td { padding: 8px 6px; font-size: 0.78rem; }
+  .list-emoji { font-size: 1.2rem; width: 26px; }
+  .toggle { font-size: 0.75rem; padding: 5px 10px; }
+}
+
+/* Print */
+@media print {
+  body { background: white; }
+  .mode-nav, .settings-bar, .progress-section, .controls, .nav-controls, .audio-btn, .list-search { display: none !important; }
+  .list-container { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>瞬間英作文トレーナー</h1>
+    <div class="subtitle">経順2級スピーチ用 ・ 全30フレーズ</div>
+    <nav class="mode-nav">
+      <button data-mode="flashcard" class="active">📇 暗記</button>
+      <button data-mode="quiz">✏️ テスト</button>
+      <button data-mode="list">📋 一覧</button>
+    </nav>
+  </header>
+  <div id="main"></div>
+</div>
+
+<script>
+const PHRASES = [
+  { id: 1, emoji: "🌸", jp_phrase: "花に水を与える/育てる/世話をする", en_vocab: "watering flowers", jp_sentence: "女性が花に水をやっています。", en_answer: "A woman is watering flowers." },
+  { id: 2, emoji: "🔧", jp_phrase: "〜を修理する/直す", en_vocab: "fixing ~", jp_sentence: "男性が車を修理しています。", en_answer: "A man is fixing a car." },
+  { id: 3, emoji: "🎨", jp_phrase: "〜を塗る/壁を塗っている", en_vocab: "painting a wall", jp_sentence: "男性が壁を塗っています。", en_answer: "A man is painting a wall." },
+  { id: 4, emoji: "🚗", jp_phrase: "車から降りる", en_vocab: "get out of ~", jp_sentence: "男性が車から降りています。", en_answer: "A man is getting out of a car." },
+  { id: 5, emoji: "🚙", jp_phrase: "車に乗る/乗り込む", en_vocab: "get into ~", jp_sentence: "女性が車に乗り込んでいます。", en_answer: "A woman is getting into a car." },
+  { id: 6, emoji: "🚲", jp_phrase: "自転車に乗る/運転する", en_vocab: "riding a bicycle", jp_sentence: "男の子が自転車に乗っています。", en_answer: "A boy is riding a bicycle." },
+  { id: 7, emoji: "📚", jp_phrase: "本を棚に戻す/片付ける", en_vocab: "putting a book back", jp_sentence: "女性が本を棚に戻しています。", en_answer: "A woman is putting a book back on the shelf." },
+  { id: 8, emoji: "📖", jp_phrase: "本を借りる/選ぶ", en_vocab: "borrowing books", jp_sentence: "女の子が本を借りています。", en_answer: "A girl is borrowing books." },
+  { id: 9, emoji: "🤝", jp_phrase: "握手をする", en_vocab: "shaking hands", jp_sentence: "2人の男性が握手をしています。", en_answer: "Two men are shaking hands." },
+  { id: 10, emoji: "🍳", jp_phrase: "料理をする/準備をする", en_vocab: "cooking / preparing", jp_sentence: "女性が料理をしています。", en_answer: "A woman is cooking." },
+  { id: 11, emoji: "🍽️", jp_phrase: "皿を洗う/片付ける", en_vocab: "washing dishes", jp_sentence: "男性が皿を洗っています。", en_answer: "A man is washing dishes." },
+  { id: 12, emoji: "🧽", jp_phrase: "テーブルを拭く/掃除する", en_vocab: "wiping the table", jp_sentence: "女性がテーブルを拭いています。", en_answer: "A woman is wiping the table." },
+  { id: 13, emoji: "📷", jp_phrase: "写真を撮る", en_vocab: "taking a picture", jp_sentence: "男性が写真を撮っています。", en_answer: "A man is taking a picture." },
+  { id: 14, emoji: "🐕", jp_phrase: "犬の散歩をする", en_vocab: "walking a dog", jp_sentence: "女性が犬の散歩をしています。", en_answer: "A woman is walking a dog." },
+  { id: 15, emoji: "🌱", jp_phrase: "ゴミを拾う", en_vocab: "picking up trash", jp_sentence: "男の子がゴミを拾っています。", en_answer: "A boy is picking up trash." },
+  { id: 16, emoji: "🗑️", jp_phrase: "ゴミを捨てる", en_vocab: "throwing away trash", jp_sentence: "男性がゴミを捨てています。", en_answer: "A man is throwing away trash." },
+  { id: 17, emoji: "📞", jp_phrase: "電話で話す", en_vocab: "talking on the phone", jp_sentence: "女性が電話で話しています。", en_answer: "A woman is talking on the phone." },
+  { id: 18, emoji: "👜", jp_phrase: "カバンを開ける/探す", en_vocab: "opening a bag", jp_sentence: "女の子がカバンを開けています。", en_answer: "A girl is opening a bag." },
+  { id: 19, emoji: "🛍️", jp_phrase: "買い物をしている/選んでいる", en_vocab: "shopping / choosing", jp_sentence: "彼らは買い物をしています。", en_answer: "They are shopping." },
+  { id: 20, emoji: "💳", jp_phrase: "お金を支払う", en_vocab: "paying for ~", jp_sentence: "男性がお金を支払っています。", en_answer: "A man is paying for the items." },
+  { id: 21, emoji: "🛒", jp_phrase: "カバン・服を買う", en_vocab: "buying a bag/clothes", jp_sentence: "女性がカバンを買っています。", en_answer: "A woman is buying a bag." },
+  { id: 22, emoji: "📦", jp_phrase: "商品を受け取る", en_vocab: "receiving a package", jp_sentence: "女性が荷物を受け取っています。", en_answer: "A woman is receiving a package." },
+  { id: 23, emoji: "👉", jp_phrase: "案内する/指をさす", en_vocab: "pointing at ~", jp_sentence: "男性が地図を指さしています。", en_answer: "A man is pointing at a map." },
+  { id: 24, emoji: "💼", jp_phrase: "カバンを運ぶ/持つ", en_vocab: "carrying a bag", jp_sentence: "男性が重いカバンを運んでいます。", en_answer: "A man is carrying a bag." },
+  { id: 25, emoji: "📥", jp_phrase: "荷物を箱に詰める", en_vocab: "packing / putting in", jp_sentence: "彼らは荷物を箱に詰めています。", en_answer: "They are packing items into a box." },
+  { id: 26, emoji: "🧹", jp_phrase: "掃除機をかける", en_vocab: "vacuuming the floor", jp_sentence: "女性が掃除機をかけています。", en_answer: "A woman is vacuuming the floor." },
+  { id: 27, emoji: "🚪", jp_phrase: "ドアを開ける/閉める", en_vocab: "opening/closing the door", jp_sentence: "男の子がドアを開けています。", en_answer: "A boy is opening the door." },
+  { id: 28, emoji: "🚌", jp_phrase: "待っている/並んでいる", en_vocab: "waiting for ~ / lining up", jp_sentence: "彼らはバスを待っています。", en_answer: "They are waiting for a bus." },
+  { id: 29, emoji: "🙇", jp_phrase: "挨拶をする/お辞儀をする", en_vocab: "greeting / bowing", jp_sentence: "彼らは挨拶をしています。", en_answer: "They are greeting each other." },
+  { id: 30, emoji: "👋", jp_phrase: "手を振る", en_vocab: "waving hands", jp_sentence: "女の子が手を振っています。", en_answer: "A girl is waving her hand." }
+];
+
+const STORAGE_KEY = 'eiken2_speech_progress_v1';
+const SETTINGS_KEY = 'eiken2_speech_settings_v1';
+
+const state = {
+  mode: 'flashcard',
+  currentIndex: 0,
+  order: PHRASES.map(p => p.id),
+  flipped: false,
+  progress: loadProgress(),
+  settings: loadSettings(),
+  quizAnswered: false,
+  quizResult: null,
+  quizSavedInput: '',
+  revealedInList: new Set(),
+  showAllInList: false,
+};
+
+let availableVoices = [];
+let voicesReady = false;
+
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+}
+
+function loadSettings() {
+  const defaults = {
+    shuffle: false,
+    autoplay: true,
+    hideHint: false,
+    onlyUnlearned: false,
+    voiceName: null,
+    rate: 0.95,
+  };
+  try {
+    return { ...defaults, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}) };
+  } catch {
+    return defaults;
+  }
+}
+
+function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+}
+
+function getCurrentPhrase() {
+  if (state.order.length === 0) return null;
+  const id = state.order[state.currentIndex];
+  return PHRASES.find(p => p.id === id);
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function applyOrder() {
+  let ids = PHRASES.map(p => p.id);
+  if (state.settings.onlyUnlearned) {
+    const filtered = ids.filter(id => !state.progress[id]?.learned);
+    if (filtered.length > 0) ids = filtered;
+  }
+  if (state.settings.shuffle) ids = shuffleArray(ids);
+  state.order = ids;
+  state.currentIndex = 0;
+}
+
+function pickBestVoiceName(voices) {
+  const en = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+  if (en.length === 0) return null;
+
+  const preferredPatterns = [
+    /Samantha.*\(Premium\)/i, /Ava.*\(Premium\)/i, /Allison.*\(Premium\)/i, /Zoe.*\(Premium\)/i,
+    /Samantha.*\(Enhanced\)/i, /Alex.*\(Enhanced\)/i,
+    /Microsoft Aria Online/i, /Microsoft Jenny Online/i, /Microsoft Guy Online/i,
+    /Microsoft Aria/i, /Microsoft Jenny/i, /Microsoft Guy/i,
+    /Google US English/i, /Google UK English Female/i,
+    /^Samantha$/i, /^Ava$/i, /^Allison$/i, /^Alex$/i, /^Karen$/i, /^Daniel$/i,
+  ];
+
+  for (const pat of preferredPatterns) {
+    const v = en.find(voice => pat.test(voice.name));
+    if (v) return v.name;
+  }
+
+  const enUSDefault = en.find(v => v.lang === 'en-US' && v.default);
+  if (enUSDefault) return enUSDefault.name;
+  const enUS = en.find(v => v.lang === 'en-US');
+  if (enUS) return enUS.name;
+  return en[0].name;
+}
+
+function initVoices() {
+  if (!window.speechSynthesis) return;
+  const tryLoad = () => {
+    const voices = speechSynthesis.getVoices();
+    if (voices.length === 0) return false;
+    availableVoices = voices;
+    voicesReady = true;
+    if (!state.settings.voiceName ||
+        !voices.find(v => v.name === state.settings.voiceName)) {
+      state.settings.voiceName = pickBestVoiceName(voices);
+      saveSettings();
+    }
+    updateAudioBarInPlace();
+    return true;
+  };
+  if (!tryLoad()) {
+    speechSynthesis.addEventListener('voiceschanged', tryLoad);
+  }
+}
+
+function updateAudioBarInPlace() {
+  const html = renderAudioBar();
+  if (!html.trim()) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = html.trim();
+  const newEl = wrap.firstElementChild;
+  if (!newEl) return;
+  const existing = document.querySelector('.audio-settings');
+  if (existing) {
+    existing.replaceWith(newEl);
+  } else {
+    const progress = document.querySelector('.progress-section');
+    if (progress) progress.insertAdjacentElement('afterend', newEl);
+  }
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = state.settings.rate || 0.95;
+  u.pitch = 1.0;
+  u.volume = 1.0;
+  if (voicesReady && state.settings.voiceName) {
+    const voice = availableVoices.find(v => v.name === state.settings.voiceName);
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang;
+    } else {
+      u.lang = 'en-US';
+    }
+  } else {
+    u.lang = 'en-US';
+  }
+  speechSynthesis.speak(u);
+}
+
+function changeVoice(name) {
+  state.settings.voiceName = name;
+  saveSettings();
+  speak('Hello. This is a sample.');
+}
+
+function changeRate(rate) {
+  state.settings.rate = parseFloat(rate);
+  saveSettings();
+}
+
+function next() {
+  state.flipped = false;
+  state.quizAnswered = false;
+  state.quizResult = null;
+  state.quizSavedInput = '';
+  state.currentIndex = (state.currentIndex + 1) % state.order.length;
+  render();
+}
+
+function prev() {
+  state.flipped = false;
+  state.quizAnswered = false;
+  state.quizResult = null;
+  state.quizSavedInput = '';
+  state.currentIndex = (state.currentIndex - 1 + state.order.length) % state.order.length;
+  render();
+}
+
+function markLearned() {
+  const p = getCurrentPhrase();
+  state.progress[p.id] = { learned: true, reviewedAt: Date.now() };
+  saveProgress();
+  next();
+}
+
+function markReview() {
+  const p = getCurrentPhrase();
+  state.progress[p.id] = { learned: false, reviewedAt: Date.now() };
+  saveProgress();
+  next();
+}
+
+function flipCard() {
+  state.flipped = !state.flipped;
+  if (state.flipped && state.settings.autoplay) {
+    setTimeout(() => {
+      const p = getCurrentPhrase();
+      if (p) speak(p.en_answer);
+    }, 350);
+  }
+  render();
+}
+
+function getProgressCount() {
+  return Object.values(state.progress).filter(p => p.learned).length;
+}
+
+function normalizeAnswer(text) {
+  return text.toLowerCase()
+    .replace(/[.,!?'"]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkAnswer(input, correct) {
+  return normalizeAnswer(input) === normalizeAnswer(correct);
+}
+
+function checkQuiz() {
+  const inputEl = document.getElementById('quiz-input');
+  let raw = inputEl ? inputEl.value : '';
+  if (!raw.trim() && state.quizSavedInput) raw = state.quizSavedInput;
+  if (!raw.trim()) {
+    if (inputEl) {
+      inputEl.classList.remove('shake');
+      void inputEl.offsetWidth;
+      inputEl.classList.add('shake');
+      inputEl.focus();
+      setTimeout(() => inputEl && inputEl.classList.remove('shake'), 500);
+    }
+    return;
+  }
+  const p = getCurrentPhrase();
+  if (!p) return;
+  const isCorrect = checkAnswer(raw, p.en_answer);
+  state.quizAnswered = true;
+  state.quizResult = { correct: isCorrect, userAnswer: raw };
+  state.quizSavedInput = raw;
+  if (isCorrect) {
+    state.progress[p.id] = { learned: true, reviewedAt: Date.now() };
+    saveProgress();
+  }
+  if (state.settings.autoplay) speak(p.en_answer);
+  render();
+}
+
+function switchMode(mode) {
+  state.mode = mode;
+  state.flipped = false;
+  state.quizAnswered = false;
+  state.quizResult = null;
+  state.quizSavedInput = '';
+  applyOrder();
+  render();
+}
+
+function toggleSetting(key) {
+  state.settings[key] = !state.settings[key];
+  saveSettings();
+  if (key === 'shuffle' || key === 'onlyUnlearned') applyOrder();
+  render();
+}
+
+function resetProgress() {
+  if (!confirm('全ての進捗をリセットしますか?')) return;
+  state.progress = {};
+  saveProgress();
+  applyOrder();
+  render();
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+function toggleRevealRow(id) {
+  if (state.revealedInList.has(id)) {
+    state.revealedInList.delete(id);
+  } else {
+    state.revealedInList.add(id);
+    if (state.settings.autoplay) {
+      const p = PHRASES.find(x => x.id === id);
+      if (p) speak(p.en_answer);
+    }
+  }
+  render();
+}
+
+function toggleShowAllList() {
+  state.showAllInList = !state.showAllInList;
+  if (!state.showAllInList) state.revealedInList.clear();
+  render();
+}
+
+function toggleListLearned(id) {
+  if (state.progress[id]?.learned) {
+    state.progress[id] = { learned: false, reviewedAt: Date.now() };
+  } else {
+    state.progress[id] = { learned: true, reviewedAt: Date.now() };
+  }
+  saveProgress();
+  render();
+}
+
+function renderAudioBar() {
+  if (!voicesReady || availableVoices.length === 0) return '';
+  const en = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+  if (en.length === 0) return '';
+  const rate = state.settings.rate;
+  return `
+    <div class="audio-settings">
+      <select onchange="changeVoice(this.value)" title="音声の種類">
+        ${en.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}" ${v.name === state.settings.voiceName ? 'selected' : ''}>${escapeHtml(v.name)} (${v.lang})</option>`).join('')}
+      </select>
+      <select onchange="changeRate(this.value)" title="読み上げ速度">
+        <option value="0.75" ${rate == 0.75 ? 'selected' : ''}>🐢 ゆっくり</option>
+        <option value="0.95" ${rate == 0.95 ? 'selected' : ''}>🚶 普通</option>
+        <option value="1.15" ${rate == 1.15 ? 'selected' : ''}>🏃 速い</option>
+      </select>
+      <button class="audio-test-btn" onclick="speak('Hello. A woman is watering flowers.')">▶️ テスト</button>
+    </div>
+  `;
+}
+
+function renderProgressSection() {
+  const learned = getProgressCount();
+  const total = PHRASES.length;
+  const pct = (learned / total) * 100;
+  return `
+    <div class="progress-section">
+      <div class="progress-info">
+        <span><span class="learned-count">${learned}</span> / ${total} 習得</span>
+        <span>${state.order.length > 0 ? state.currentIndex + 1 : 0} / ${state.order.length}</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-bar-fill" style="width: ${pct}%"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSettingsBar() {
+  const s = state.settings;
+  return `
+    <div class="settings-bar">
+      <div class="toggle ${s.shuffle ? 'active' : ''}" data-toggle="shuffle">🔀 シャッフル</div>
+      <div class="toggle ${s.autoplay ? 'active' : ''}" data-toggle="autoplay">🔊 自動再生</div>
+      <div class="toggle ${s.hideHint ? 'active' : ''}" data-toggle="hideHint">🙈 ヒント隠す</div>
+      <div class="toggle ${s.onlyUnlearned ? 'active' : ''}" data-toggle="onlyUnlearned">📝 未習のみ</div>
+    </div>
+  `;
+}
+
+function renderFlashcard() {
+  const p = getCurrentPhrase();
+  if (!p) {
+    return `
+      ${renderProgressSection()}
+      <div class="completion">
+        <div class="emoji">🎉</div>
+        <h2>全部覚えました!</h2>
+        <p>素晴らしい! もう一度練習しますか?</p>
+        <button class="btn btn-primary" onclick="resetProgress()" style="max-width:200px;margin:0 auto;">リセットして再開</button>
+      </div>
+    `;
+  }
+  const isLearned = state.progress[p.id]?.learned;
+  return `
+    ${renderProgressSection()}
+    ${renderAudioBar()}
+    ${renderSettingsBar()}
+    <div class="flashcard-container">
+      <div class="flashcard ${state.flipped ? 'flipped' : ''}" id="flashcard">
+        <div class="flashcard-side flashcard-front">
+          ${isLearned ? '<div class="learned-badge">✓ 習得</div>' : ''}
+          <div class="card-number">No. ${p.id} / 30</div>
+          <div class="card-emoji">${p.emoji}</div>
+          <div class="card-japanese">${p.jp_sentence}</div>
+          <div class="card-vocab ${state.settings.hideHint ? 'hidden' : ''}">💡 ${p.en_vocab}</div>
+          <div class="card-hint">タップして答えを表示 (Space)</div>
+        </div>
+        <div class="flashcard-side flashcard-back">
+          <div class="card-number">No. ${p.id}</div>
+          <div class="card-emoji">${p.emoji}</div>
+          <div class="card-english">${p.en_answer}</div>
+          <div class="card-jp-phrase">${p.jp_phrase}</div>
+          <button class="audio-btn" onclick="event.stopPropagation(); speak(${JSON.stringify(p.en_answer)})">🔊</button>
+        </div>
+      </div>
+      <div class="controls">
+        ${state.flipped
+          ? `<button class="btn btn-warning" onclick="markReview()">復習する (K)</button>
+             <button class="btn btn-success" onclick="markLearned()">覚えた ✓ (J)</button>`
+          : `<button class="btn btn-primary" onclick="flipCard()">答えを見る (Space)</button>`
+        }
+      </div>
+      <div class="nav-controls">
+        <button class="btn" onclick="prev()">← 前へ</button>
+        <button class="btn" onclick="next()">次へ →</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderQuiz() {
+  const p = getCurrentPhrase();
+  if (!p) {
+    return `
+      ${renderProgressSection()}
+      <div class="completion">
+        <div class="emoji">🎯</div>
+        <h2>テスト完了!</h2>
+        <p>お疲れさまでした!</p>
+      </div>
+    `;
+  }
+  let resultHtml = '';
+  if (state.quizAnswered) {
+    const r = state.quizResult;
+    resultHtml = `
+      <div class="quiz-result ${r.correct ? 'correct' : 'incorrect'}">
+        <h3>${r.correct ? '🎉 正解!' : '❌ 不正解'}</h3>
+        ${!r.correct ? `<div class="quiz-user-answer">あなた: ${escapeHtml(r.userAnswer)}</div>` : ''}
+        <div class="quiz-correct-label">正解:</div>
+        <div class="quiz-answer">${p.en_answer}</div>
+        <button class="audio-btn" onclick="speak(${JSON.stringify(p.en_answer)})">🔊</button>
+      </div>
+    `;
+  }
+  return `
+    ${renderProgressSection()}
+    ${renderAudioBar()}
+    ${renderSettingsBar()}
+    <div class="quiz-container fade-in">
+      <div class="quiz-number">No. ${p.id} / 30</div>
+      <div class="quiz-emoji">${p.emoji}</div>
+      <div class="quiz-japanese">${p.jp_sentence}</div>
+      <div class="quiz-vocab-wrap">
+        ${state.settings.hideHint ? '' : `<div class="quiz-vocab">💡 ${p.en_vocab}</div>`}
+      </div>
+      <textarea id="quiz-input" class="quiz-input" placeholder="英語で書いてください... (Ctrl+Enterで答え合わせ)" ${state.quizAnswered ? 'disabled' : ''}>${escapeHtml(state.quizSavedInput)}</textarea>
+      ${resultHtml}
+      <div class="controls" style="margin-top: 16px;">
+        ${state.quizAnswered
+          ? `<button class="btn btn-primary" onclick="next()">次の問題 →</button>`
+          : `<button class="btn btn-primary" onclick="checkQuiz()">答え合わせ</button>`
+        }
+      </div>
+      <div class="nav-controls">
+        <button class="btn" onclick="prev()">← 前へ</button>
+        <button class="btn" onclick="next()">スキップ →</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderList() {
+  const revealedCount = state.showAllInList
+    ? PHRASES.length
+    : state.revealedInList.size;
+  return `
+    ${renderProgressSection()}
+    ${renderAudioBar()}
+    <div class="list-controls">
+      <button class="toggle ${state.showAllInList ? 'active' : ''}" onclick="toggleShowAllList()">
+        ${state.showAllInList ? '🙈 全部隠す' : '👁 全部表示'}
+      </button>
+      <span class="list-info">${revealedCount} / 30 表示中</span>
+      <button class="toggle" onclick="resetProgress()">🗑 進捗リセット</button>
+    </div>
+    <div class="list-container">
+      <div class="list-search">
+        <input type="text" id="list-search" placeholder="🔍 日本語で検索...">
+      </div>
+      <table class="list-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th></th>
+            <th>日本語</th>
+            <th>英語<span class="th-hint">タップで表示</span></th>
+            <th>🔊</th>
+            <th>✓</th>
+          </tr>
+        </thead>
+        <tbody id="list-tbody">
+          ${PHRASES.map(p => {
+            const revealed = state.showAllInList || state.revealedInList.has(p.id);
+            const learned = state.progress[p.id]?.learned;
+            return `
+            <tr class="list-row ${learned ? 'learned' : ''} ${revealed ? 'revealed' : ''}" data-id="${p.id}">
+              <td class="list-num">${p.id}</td>
+              <td class="list-emoji">${p.emoji}</td>
+              <td>
+                <div class="list-jp">${p.jp_sentence}</div>
+                <div class="list-jp-sub">${p.jp_phrase}</div>
+              </td>
+              <td class="list-en-cell" data-reveal-id="${p.id}">
+                ${revealed
+                  ? `<div class="list-en">${p.en_answer}</div><div class="list-vocab">${p.en_vocab}</div>`
+                  : `<div class="list-placeholder">👆 タップで表示</div>`
+                }
+              </td>
+              <td style="text-align:center;">
+                <button class="audio-btn-sm" data-audio-id="${p.id}" title="音声再生">🔊</button>
+              </td>
+              <td style="text-align:center;">
+                <button class="check-btn ${learned ? 'checked' : ''}" data-check-id="${p.id}" title="習得マーク">${learned ? '✓' : '○'}</button>
+              </td>
+            </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function render() {
+  document.querySelectorAll('.mode-nav button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === state.mode);
+  });
+  const main = document.getElementById('main');
+  if (state.mode === 'flashcard') {
+    main.innerHTML = renderFlashcard();
+    bindFlashcardEvents();
+  } else if (state.mode === 'quiz') {
+    main.innerHTML = renderQuiz();
+    bindQuizEvents();
+  } else {
+    main.innerHTML = renderList();
+    bindListEvents();
+  }
+}
+
+function bindFlashcardEvents() {
+  const card = document.getElementById('flashcard');
+  if (card) card.addEventListener('click', flipCard);
+  document.querySelectorAll('.toggle').forEach(t => {
+    t.addEventListener('click', () => toggleSetting(t.dataset.toggle));
+  });
+}
+
+function bindQuizEvents() {
+  const input = document.getElementById('quiz-input');
+  if (input && !state.quizAnswered) {
+    if (input.value === '' && document.activeElement !== input) {
+      setTimeout(() => { if (input.value === '') input.focus(); }, 50);
+    }
+    input.addEventListener('input', e => { state.quizSavedInput = e.target.value; });
+    input.addEventListener('compositionend', e => { state.quizSavedInput = e.target.value; });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        checkQuiz();
+      }
+    });
+  }
+  document.querySelectorAll('.toggle').forEach(t => {
+    t.addEventListener('click', () => toggleSetting(t.dataset.toggle));
+  });
+}
+
+function bindListEvents() {
+  document.querySelectorAll('[data-audio-id]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const id = parseInt(btn.dataset.audioId);
+      const p = PHRASES.find(x => x.id === id);
+      if (p) speak(p.en_answer);
+    });
+  });
+  document.querySelectorAll('[data-check-id]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleListLearned(parseInt(btn.dataset.checkId));
+    });
+  });
+  document.querySelectorAll('.list-row').forEach(row => {
+    row.addEventListener('click', e => {
+      if (e.target.closest('[data-audio-id], [data-check-id]')) return;
+      toggleRevealRow(parseInt(row.dataset.id));
+    });
+  });
+  const search = document.getElementById('list-search');
+  if (search) {
+    search.addEventListener('input', () => {
+      const q = search.value.toLowerCase();
+      document.querySelectorAll('#list-tbody .list-row').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  }
+}
+
+document.querySelectorAll('.mode-nav button').forEach(b => {
+  b.addEventListener('click', () => switchMode(b.dataset.mode));
+});
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  if (state.mode === 'flashcard') {
+    if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+    else if (e.code === 'ArrowRight') next();
+    else if (e.code === 'ArrowLeft') prev();
+    else if (e.code === 'KeyJ' && state.flipped) markLearned();
+    else if (e.code === 'KeyK' && state.flipped) markReview();
+  } else if (state.mode === 'quiz') {
+    if (e.code === 'ArrowRight') next();
+    else if (e.code === 'ArrowLeft') prev();
+  }
+});
+
+applyOrder();
+render();
+initVoices();
+</script>
+</body>
+</html>
